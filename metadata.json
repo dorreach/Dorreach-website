@@ -1,0 +1,6 @@
+{
+  "name": "DorReach Agribusiness",
+  "description": "DorReach - Agribusiness and agricultural products brand. From Farm to Family, We Reach Your Doorstep. Export & Trade, Agribusiness Consultancy, Supply to Companies, and Agricultural Products.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
