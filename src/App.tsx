@@ -8,6 +8,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { UniversalEnquiryModal } from './components/UniversalEnquiryModal';
 import { FloatingActions } from './components/FloatingActions';
+import { SocialMediaRail } from './components/SocialMediaRail';
 
 // Page components from src/pages/
 import { HomePage } from './pages/HomePage';
@@ -139,6 +140,8 @@ export default function App() {
       <FloatingActions
         onOpenEnquiry={() => handleOpenEnquiry({ source: 'Floating Action Button' })}
       />
+
+      <SocialMediaRail />
 
       {/* Product Detail Modal (Strictly without Add to Cart / Checkout) */}
       <ProductDetailModal

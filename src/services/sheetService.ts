@@ -1,5 +1,6 @@
 import { Product, EnquiryData } from '../types';
 import { INITIAL_PRODUCTS } from '../data/products';
+import { DORREACH_EMAIL } from '../utils/whatsapp';
 
 const PRODUCTS_STORAGE_KEY = 'dorreach_products_v1';
 const SHEET_CONFIG_KEY = 'dorreach_sheet_config_v1';
@@ -147,7 +148,9 @@ export async function submitEnquiry(enquiry: Omit<EnquiryData, 'id' | 'date' | '
         method: 'POST',
         mode: 'no-cors', // Google Apps Script Web Apps often redirect; no-cors allows safe submission
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fullEnquiry),
+        // The webhook can use this recipient field to notify the official desk.
+        // No other email address is included in the delivery payload.
+        body: JSON.stringify({ ...fullEnquiry, notificationEmail: DORREACH_EMAIL }),
       });
       sheetSynced = true;
     } catch (error) {

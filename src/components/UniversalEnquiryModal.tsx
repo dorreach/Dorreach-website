@@ -126,11 +126,11 @@ export const UniversalEnquiryModal: React.FC<UniversalEnquiryModalProps> = ({
     >
       <div
         id="universal-enquiry-modal-container"
-        className="relative bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200 my-6 text-stone-900"
+        className="relative bg-white rounded-xl max-w-xl w-full overflow-hidden shadow-2xl border border-stone-200 my-3 text-stone-900"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-stone-900 text-white p-5 sm:p-6 flex items-start justify-between border-b border-stone-800">
+        <div className="bg-stone-900 text-white p-4 sm:p-5 flex items-start justify-between border-b border-stone-800">
           <div>
             <div className="flex items-center space-x-2">
               <span className="text-[11px] font-bold uppercase tracking-widest text-amber-300 bg-stone-800 px-2.5 py-0.5 rounded">
@@ -142,7 +142,7 @@ export const UniversalEnquiryModal: React.FC<UniversalEnquiryModalProps> = ({
                 </span>
               )}
             </div>
-            <h3 className="font-serif-display text-2xl font-bold mt-2 text-white">
+            <h3 className="font-serif-display text-xl sm:text-2xl font-bold mt-2 text-white">
               Send Your Requirement
             </h3>
             <p className="text-xs text-stone-300 mt-1 max-w-md">
@@ -161,7 +161,7 @@ export const UniversalEnquiryModal: React.FC<UniversalEnquiryModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 max-h-[80vh] overflow-y-auto">
+        <div className="p-4 sm:p-5 max-h-[70vh] overflow-y-auto">
           {isSuccess ? (
             /* Success State */
             <div className="py-8 text-center space-y-5">
@@ -221,7 +221,7 @@ export const UniversalEnquiryModal: React.FC<UniversalEnquiryModalProps> = ({
             </div>
           ) : (
             /* Universal Form */
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               
               {/* Pre-fill Notice if smart parameters detected */}
               {smartParams?.product && (

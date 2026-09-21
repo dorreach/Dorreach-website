@@ -1,7 +1,7 @@
 export const DORREACH_WHATSAPP_NUMBER = '917995439421';
 export const DORREACH_DISPLAY_PHONE = '+91 79954 39421';
-export const DORREACH_EMAIL = 'dorreachguide@gmail.com';
-export const DORREACH_ADDRESS = 'DorReach Agribusiness Hub, Agricultural Trade Center, India';
+export const DORREACH_EMAIL = 'contact@dorreachfarms.com';
+export const DORREACH_ADDRESS = 'Madhapur, Hyderabad, Telangana 500081, India';
 
 export function getWhatsAppUrl(customMessage?: string): string {
   const defaultMsg = 'Hello DorReach team! I found you through your website and would like assistance with your agricultural products and services. How can you help me today?';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, Send, ShieldCheck, Mail, Phone, MapPin, ArrowUp, FileText } from 'lucide-react';
-import { getWhatsAppUrl, DORREACH_DISPLAY_PHONE, DORREACH_EMAIL, DORREACH_ADDRESS } from '../utils/whatsapp';
+import { getWhatsAppUrl, DORREACH_DISPLAY_PHONE, DORREACH_EMAIL, DORREACH_ADDRESS, DORREACH_WHATSAPP_NUMBER } from '../utils/whatsapp';
 import logo from '../assets/Logo/Logo.png';
 
 interface FooterProps {
@@ -144,15 +144,32 @@ export const Footer: React.FC<FooterProps> = ({ onOpenEnquiry }) => {
             <div className="space-y-2.5 text-xs text-stone-400">
               <div className="flex items-center space-x-2">
                 <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="text-stone-300 font-semibold">{DORREACH_DISPLAY_PHONE}</span>
+                <a
+                  href={`tel:${DORREACH_WHATSAPP_NUMBER}`}
+                  className="text-stone-300 font-semibold hover:text-emerald-400 transition-colors"
+                >
+                  {DORREACH_DISPLAY_PHONE}
+                </a>
               </div>
               <div className="flex items-center space-x-2">
                 <Mail className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                <span>{DORREACH_EMAIL}</span>
+                <a
+                  href={`mailto:${DORREACH_EMAIL}`}
+                  className="hover:text-white transition-colors"
+                >
+                  {DORREACH_EMAIL}
+                </a>
               </div>
               <div className="flex items-start space-x-2">
-                <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0 mt-0.5" />
-                <span>{DORREACH_ADDRESS}</span>
+                <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                <a
+                  href="https://maps.google.com/?q=Madhapur,Hyderabad,Telangana"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  {DORREACH_ADDRESS}
+                </a>
               </div>
             </div>
           </div>

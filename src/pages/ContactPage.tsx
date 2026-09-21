@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { MessageCircle, Send, Phone, Mail, MapPin, Clock, CheckCircle2, ShieldAlert, Sparkles, Building2 } from 'lucide-react';
 import { SmartFormParams, LeadType, EnquiryType, UnitType, RequirementSize } from '../types';
 import { submitEnquiry } from '../services/sheetService';
-import { getWhatsAppUrl, DORREACH_DISPLAY_PHONE, DORREACH_EMAIL, DORREACH_ADDRESS } from '../utils/whatsapp';
+import { getWhatsAppUrl, DORREACH_DISPLAY_PHONE, DORREACH_EMAIL, DORREACH_ADDRESS, DORREACH_WHATSAPP_NUMBER } from '../utils/whatsapp';
 
 interface ContactPageProps {
   onOpenEnquiry: (params?: SmartFormParams) => void;
@@ -115,7 +115,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenEnquiry, onEnqui
               <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1.5 text-xs text-stone-700">
                 <div className="flex items-center space-x-2">
                   <Phone className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span className="font-bold text-stone-900 text-sm">{DORREACH_DISPLAY_PHONE}</span>
+                  <a href={`tel:${DORREACH_WHATSAPP_NUMBER}`} className="font-bold text-stone-900 text-sm hover:text-emerald-800 transition-colors">{DORREACH_DISPLAY_PHONE}</a>
                 </div>
                 <div className="flex items-center space-x-2 text-stone-500 text-[11px]">
                   <Clock className="w-3.5 h-3.5 shrink-0" />
@@ -152,9 +152,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenEnquiry, onEnqui
                   <MapPin className="w-4 h-4 text-stone-400 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-semibold text-stone-900">Registered Hub</div>
-                    <div className="text-xs text-stone-600 leading-relaxed mt-0.5">
+                    <a
+                      href="https://maps.google.com/?q=Madhapur,Hyderabad,Telangana"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-stone-600 leading-relaxed mt-0.5 hover:text-emerald-800 hover:underline transition-colors"
+                    >
                       {DORREACH_ADDRESS}
-                    </div>
+                    </a>
                   </div>
                 </div>
 
