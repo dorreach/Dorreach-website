@@ -140,6 +140,8 @@ export const HomeHeroAndServices: React.FC = () => {
             src={heroFarmerImg}
             alt="Smiling Indian farmer holding freshly harvested rice paddy stalks in lush green field"
             className="absolute inset-0 w-full h-full object-cover object-right"
+            fetchPriority="high"
+            decoding="sync"
           />
 
           <div
@@ -192,8 +194,8 @@ export const HomeHeroAndServices: React.FC = () => {
                 </div>
               </div>
 
-              <div className="hidden lg:flex lg:col-span-5 justify-end items-start self-start pt-4">
-                <div className="bg-white/75 backdrop-blur-xs px-5 py-3 rounded-2xl border border-[#123F27]/10 shadow-xs text-right -rotate-2">
+              <div className="hidden lg:flex lg:col-span-5 justify-end items-end self-end pb-2">
+                <div className="bg-white/85 backdrop-blur-xs px-5 py-3 rounded-2xl border border-[#123F27]/10 shadow-xs text-right -rotate-1">
                   <p className="font-script-accent text-2xl xl:text-3xl font-bold text-[#123F27] leading-tight">
                     {t('home.scriptNote')}
                   </p>
