@@ -98,12 +98,23 @@ class Settings(BaseSettings):
     @field_validator("api_prefix")
     @classmethod
     def normalize_prefix(cls, value: str) -> str:
-        cleaned = "/" + value.strip("/")
+        cleaned = "/" + value.strip().strip('"').strip("'").strip("/")
         return "" if cleaned == "/" else cleaned
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        origins: list[str] = []
+        raw = self.cors_origins.strip()
+        if raw.startswith("[") and raw.endswith("]"):
+            # Support accidental JSON-array style values in hosting dashboards
+            raw = raw[1:-1]
+        for part in raw.split(","):
+            origin = part.strip().strip('"').strip("'").strip().rstrip("/")
+            if not origin or origin == "*":
+                continue
+            if origin not in origins:
+                origins.append(origin)
+        return origins
 
     @property
     def uploads_path(self) -> Path:

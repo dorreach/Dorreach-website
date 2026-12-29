@@ -1,12 +1,23 @@
 import { ApiClientError, ApiErrorEnvelope, ApiSuccessEnvelope, PaginationMeta } from '../types/api';
 
-const DEFAULT_API_BASE_URL = 'http://localhost:8000/api/v1';
+function normalizeApiBaseUrl(raw?: string): string {
+  const cleaned = (raw || '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/\/+$/, '');
+  if (!cleaned) {
+    return '/api/v1';
+  }
+  // Ensure requests always target the versioned FastAPI prefix (/api/v1) even if host-only URL is configured.
+  if (/\/api\/v\d+$/i.test(cleaned)) {
+    return cleaned;
+  }
+  return `${cleaned}/api/v1`;
+}
 
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
-).replace(/\/+$/, '');
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
-export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+$/, '');
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+$/i, '');
 
 export function resolveMediaUrl(path?: string | null): string {
   if (!path) return '';
@@ -47,15 +58,16 @@ export interface ApiResult<T> {
 
 function buildUrl(path: string, params?: RequestOptions['params']): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(`${API_BASE_URL}${normalizedPath}`);
-  if (params) {
-    Object.entries(params).forEach(([key, val]) => {
-      if (val !== undefined && val !== null && val !== '') {
-        url.searchParams.set(key, String(val));
-      }
-    });
-  }
-  return url.toString();
+  const fullPath = `${API_BASE_URL}${normalizedPath}`;
+  if (!params) return fullPath;
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== '') {
+      search.set(key, String(val));
+    }
+  });
+  const qs = search.toString();
+  return qs ? `${fullPath}?${qs}` : fullPath;
 }
 
 async function parseErrorResponse(res: Response): Promise<ApiClientError> {
@@ -120,7 +132,7 @@ async function executeRequest<T>(
     });
   } catch {
     throw new ApiClientError(
-      'Unable to reach DorReach API server. Please ensure the backend is running on port 8000.',
+      'Unable to reach DorReach API server. Please check your connection and try again.',
       'NETWORK_ERROR',
       0
     );
