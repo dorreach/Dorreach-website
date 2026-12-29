@@ -54,9 +54,18 @@ export const OrderStatusBadge: React.FC<{ status: OrderStatus }> = ({ status }) 
   }
 };
 
+const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  PENDING: 'Pending',
+  AUTHORIZED: 'Authorized',
+  PAID: 'Paid',
+  FAILED: 'Failed',
+  REFUNDED: 'Refunded',
+  PARTIALLY_REFUNDED: 'Partially Refunded',
+};
+
 export const PaymentStatusBadge: React.FC<{ status: PaymentStatus }> = ({ status }) => {
   const { t } = useTranslation();
-  const fallback = status.replace('_', ' ');
+  const fallback = PAYMENT_STATUS_LABELS[status] || status.replace(/_/g, ' ');
   const label = t(`orderStatus.${status}`, undefined, fallback);
   switch (status) {
     case 'PAID':

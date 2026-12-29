@@ -13,6 +13,13 @@ import {
   Send,
 } from 'lucide-react';
 import { getWhatsAppUrl } from '../utils/whatsapp';
+import {
+  BUSINESS_ADDRESS,
+  BUSINESS_EMAIL,
+  BUSINESS_LEGAL_NAME,
+  BUSINESS_PHONES,
+  BUSINESS_SUPPORT_HOURS,
+} from '../components/legal/LegalPageLayout';
 import { useStoreSettings } from '../shared/settings/SettingsContext';
 import { http } from '../shared/api/http';
 import { ApiClientError } from '../shared/types/api';
@@ -39,7 +46,7 @@ const CONTACT_CATEGORIES: {
   {
     title: 'Farmer Support',
     desc: 'Help listing harvests, uploading sample photos, or updating availability.',
-    placeholderContact: 'Farmer Helpline • Mon–Sat 9 AM – 7 PM',
+    placeholderContact: 'Farmer Helpline • Sun–Sat, 6 AM – 12 PM IST',
     icon: Sprout,
   },
   {
@@ -91,7 +98,8 @@ export const ContactPage: React.FC = () => {
     'Phone, Email & Business Location',
     'Farmer Helpline',
     'Business Location',
-    'Monday – Saturday • 9:00 AM – 7:00 PM IST',
+    'Support Hours',
+    'Sun–Sat, 6 AM – 12 PM IST',
     'Send Us a Message',
     'Full Name *',
     'Phone / WhatsApp *',
@@ -261,9 +269,12 @@ export const ContactPage: React.FC = () => {
             </div>
 
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#123F27]/12 space-y-5">
-              <h3 className="font-serif-display text-xl font-bold text-[#123F27]">
-                {tr('Phone, Email & Business Location')}
-              </h3>
+              <div className="space-y-0.5">
+                <h3 className="font-serif-display text-xl font-bold text-[#123F27]">
+                  {tr('Phone, Email & Business Location')}
+                </h3>
+                <p className="text-xs font-semibold text-[#4D8B38]">{BUSINESS_LEGAL_NAME}</p>
+              </div>
 
               <div className="space-y-4 text-xs sm:text-sm">
                 <div className="flex items-start gap-3">
@@ -272,7 +283,21 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <div>
                     <div className="font-bold text-[#123F27]">{t('contact.phone')}</div>
-                    <div className="text-[#687269]">{settings.contact_phone}</div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {BUSINESS_PHONES.map((p, idx) => (
+                        <React.Fragment key={p.display}>
+                          <a
+                            href={p.href}
+                            className="text-[#4D8B38] font-medium hover:underline whitespace-nowrap"
+                          >
+                            {p.display}
+                          </a>
+                          {idx < BUSINESS_PHONES.length - 1 && (
+                            <span className="text-[#687269]">/</span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
@@ -282,7 +307,12 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <div>
                     <div className="font-bold text-[#123F27]">{tr('Farmer Helpline')}</div>
-                    <div className="text-[#687269]">{settings.farmer_helpline}</div>
+                    <a
+                      href={BUSINESS_PHONES[0].href}
+                      className="text-[#4D8B38] font-medium hover:underline"
+                    >
+                      {BUSINESS_PHONES[0].display}
+                    </a>
                   </div>
                 </div>
 
@@ -292,7 +322,12 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <div>
                     <div className="font-bold text-[#123F27]">{t('contact.email')}</div>
-                    <div className="text-[#687269]">{settings.contact_email}</div>
+                    <a
+                      href={`mailto:${BUSINESS_EMAIL}`}
+                      className="text-[#4D8B38] font-medium hover:underline break-all"
+                    >
+                      {BUSINESS_EMAIL}
+                    </a>
                   </div>
                 </div>
 
@@ -302,9 +337,9 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <div>
                     <div className="font-bold text-[#123F27]">{tr('Business Location')}</div>
-                    <div className="text-[#687269]">{settings.business_address}</div>
+                    <div className="text-[#687269]">{BUSINESS_ADDRESS}</div>
                     <div className="text-[11px] text-[#4D8B38] mt-1 font-medium">
-                      {tr('Monday – Saturday • 9:00 AM – 7:00 PM IST')}
+                      {tr(BUSINESS_SUPPORT_HOURS)}
                     </div>
                   </div>
                 </div>

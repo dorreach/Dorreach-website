@@ -79,6 +79,10 @@ export const CheckoutPage: React.FC = () => {
     'Online Payment (Razorpay)',
     'UPI, Cards, Netbanking & Wallets',
     'Set as default delivery address',
+    'By placing this order you agree to our',
+    'Terms',
+    'and',
+    'Refund Policy',
   ]);
 
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -809,6 +813,28 @@ export const CheckoutPage: React.FC = () => {
                 : ''}
             </span>
           </div>
+
+          <p className="text-[11px] sm:text-xs text-[#687269] text-center leading-relaxed">
+            {tr('By placing this order you agree to our')}{' '}
+            <Link
+              to="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#123F27] underline underline-offset-2 hover:text-[#4D8B38]"
+            >
+              {tr('Terms')}
+            </Link>{' '}
+            {tr('and')}{' '}
+            <Link
+              to="/refund-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#123F27] underline underline-offset-2 hover:text-[#4D8B38]"
+            >
+              {tr('Refund Policy')}
+            </Link>
+            .
+          </p>
 
           <Button
             id="place-order-btn"

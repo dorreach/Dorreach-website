@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   Phone,
@@ -738,26 +739,30 @@ export const ProduceListingsPage: React.FC = () => {
       </Modal>
 
       {/* Photo Zoom Lightbox */}
-      {zoomPhoto && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4"
-          onClick={() => setZoomPhoto(null)}
-        >
-          <button
-            type="button"
+      {zoomPhoto &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] h-dvh bg-black/85 flex items-center justify-center p-4"
             onClick={() => setZoomPhoto(null)}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white text-[#123F27] flex items-center justify-center cursor-pointer"
           >
-            <X className="w-5 h-5" />
-          </button>
-          <img
-            src={zoomPhoto}
-            alt="Zoomed verification photo"
-            className="max-w-full max-h-[85vh] rounded-2xl object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => setZoomPhoto(null)}
+              aria-label="Close zoomed photo"
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white text-[#123F27] flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={zoomPhoto}
+              alt="Zoomed verification photo"
+              className="max-w-full max-h-[85dvh] rounded-2xl object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

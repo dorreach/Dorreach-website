@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, ShoppingBag, Sprout, BookOpen, ArrowRight, MapPin } from 'lucide-react';
 import { catalogApi } from '../features/catalog/api';
@@ -109,7 +110,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     'MOQ:',
   ]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const totalMatches =
     results.products.length + results.produce.length + results.articles.length;
@@ -119,10 +129,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     navigate(to);
   };
 
-  return (
+  return createPortal(
     <div
       id="global-search-overlay"
-      className="fixed inset-0 z-50 bg-[#0B301D]/60 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-10 sm:pt-16 overflow-y-auto"
+      className="fixed inset-0 z-[90] h-dvh bg-[#0B301D]/60 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-8 sm:pt-16 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -358,6 +368,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

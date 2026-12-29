@@ -45,7 +45,7 @@ const SUPPLY_CHAIN_STEPS = [
 export const AboutPage: React.FC = () => {
   const { t } = useTranslation();
   const tr = useTranslatedList([
-    'About DorReach • From Farm. For You.',
+    'About DorReach Farms • From Farm. For You.',
     'Supporting Farmers. Connecting Businesses. Delivering Pure Food.',
     'DorReach brings farmers, primary mills, food businesses, and everyday households closer together through transparent direct agricultural trade and our own curated natural food collection.',
     '02 • Our Story',
@@ -92,7 +92,7 @@ export const AboutPage: React.FC = () => {
           <div className="lg:col-span-7 space-y-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#4D8B38]/25 text-[#123F27] text-xs font-bold uppercase tracking-wider">
               <Sprout className="w-3.5 h-3.5 text-[#4D8B38]" />
-              <span>{tr('About DorReach • From Farm. For You.')}</span>
+              <span>{tr('About DorReach Farms • From Farm. For You.')}</span>
             </span>
             <h1 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#123F27] leading-tight">
               {tr('Supporting Farmers. Connecting Businesses. Delivering Pure Food.')}
@@ -122,7 +122,7 @@ export const AboutPage: React.FC = () => {
                 src={heroFarmerImg}
                 alt="Indian farmer harvesting golden rice paddy"
                 className="w-full h-full object-cover object-right"
-                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
@@ -270,7 +270,7 @@ export const AboutPage: React.FC = () => {
               src={farmerSupportImg}
               alt="Helping farmers access direct markets"
               className="h-48 w-full object-cover"
-              loading="lazy"
+              decoding="async"
             />
             <div className="p-6 space-y-2.5 flex-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D8B38]">
@@ -291,7 +291,7 @@ export const AboutPage: React.FC = () => {
               src={farmBusinessImg}
               alt="Connecting businesses with clean agricultural sacks"
               className="h-48 w-full object-cover"
-              loading="lazy"
+              decoding="async"
             />
             <div className="p-6 space-y-2.5 flex-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D8B38]">
@@ -312,7 +312,7 @@ export const AboutPage: React.FC = () => {
               src={farmFamilyImg}
               alt="Bringing fresh natural products to families"
               className="h-48 w-full object-cover"
-              loading="lazy"
+              decoding="async"
             />
             <div className="p-6 space-y-2.5 flex-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D8B38]">
@@ -334,7 +334,7 @@ export const AboutPage: React.FC = () => {
             src={ctaFarmlandImg}
             alt="Sunlit green farmland landscape"
             className="absolute inset-0 w-full h-full object-cover"
-            loading="lazy"
+            decoding="async"
           />
           <div
             className="absolute inset-0"

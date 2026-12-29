@@ -13,12 +13,26 @@ import {
 } from 'lucide-react';
 import { DorReachLogo } from './DorReachLogo';
 import { getWhatsAppUrl } from '../utils/whatsapp';
+import {
+  BUSINESS_ADDRESS,
+  BUSINESS_EMAIL,
+  BUSINESS_LEGAL_NAME,
+  BUSINESS_PHONES,
+} from './legal/LegalPageLayout';
+import { useCookieConsent } from '../shared/consent/CookieConsentContext';
 import { useStoreSettings } from '../shared/settings/SettingsContext';
-import { useTranslation } from '../i18n';
+import { useTranslatedList, useTranslation } from '../i18n';
 
 export const Footer: React.FC = () => {
   const { settings } = useStoreSettings();
+  const { openPreferences } = useCookieConsent();
   const { t } = useTranslation();
+  const tr = useTranslatedList([
+    'Refund Policy',
+    'Shipping Policy',
+    'Cookie Policy',
+    'Cookie Preferences',
+  ]);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
 
@@ -38,7 +52,7 @@ export const Footer: React.FC = () => {
       id="main-footer"
       className="bg-gradient-to-b from-[#123F27] to-[#0B301D] text-[#FAF8EF] border-t border-[#123F27]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28 sm:pt-16 lg:pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-36 sm:pt-16 lg:pb-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Col 1: Brand & Contact Placeholders */}
           <div className="lg:col-span-4 space-y-5">
@@ -49,17 +63,29 @@ export const Footer: React.FC = () => {
               {t('footer.aboutBlurb')}
             </p>
             <div className="space-y-2 text-xs text-[#EAF3DF]/85 pt-1">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Phone className="w-3.5 h-3.5 text-[#D9B65D] shrink-0" />
-                <span>{settings.contact_phone}</span>
+                {BUSINESS_PHONES.map((p, idx) => (
+                  <React.Fragment key={p.display}>
+                    <a href={p.href} className="hover:text-[#D9B65D] transition-colors">
+                      {p.display}
+                    </a>
+                    {idx < BUSINESS_PHONES.length - 1 && <span className="text-white/40">/</span>}
+                  </React.Fragment>
+                ))}
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#D9B65D] shrink-0" />
-                <span>{settings.contact_email}</span>
+                <a
+                  href={`mailto:${BUSINESS_EMAIL}`}
+                  className="hover:text-[#D9B65D] transition-colors break-all"
+                >
+                  {BUSINESS_EMAIL}
+                </a>
               </div>
               <div className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#D9B65D] shrink-0 mt-0.5" />
-                <span>{settings.business_address}</span>
+                <span>{BUSINESS_ADDRESS}</span>
               </div>
             </div>
           </div>
@@ -74,7 +100,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/about-us" className="hover:text-[#D9B65D] transition-colors">
+                <Link to="/about" className="hover:text-[#D9B65D] transition-colors">
                   {t('navbar.aboutUs')}
                 </Link>
               </li>
@@ -252,20 +278,64 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Copyright & Policies */}
-        <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#EAF3DF]/75">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
-            <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
-            <span className="text-white/30">|</span>
-            <Link to="/privacy-policy" className="hover:text-white transition-colors">
-              {t('footer.privacyPolicy')}
-            </Link>
-            <span className="text-white/30">|</span>
-            <Link to="/terms-of-service" className="hover:text-white transition-colors">
-              {t('footer.termsConditions')}
-            </Link>
+        {/* Bottom Copyright & All 7 Required Legal / Info Links */}
+        <div className="mt-12 pt-6 border-t border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs text-[#EAF3DF]/80">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5">
+              <Link to="/about" className="hover:text-[#D9B65D] transition-colors whitespace-nowrap">
+                {t('navbar.aboutUs')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <Link to="/contact" className="hover:text-[#D9B65D] transition-colors whitespace-nowrap">
+                {t('navbar.contact')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <Link
+                to="/privacy-policy"
+                className="hover:text-[#D9B65D] transition-colors whitespace-nowrap"
+              >
+                {t('footer.privacyPolicy')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <Link to="/terms" className="hover:text-[#D9B65D] transition-colors whitespace-nowrap">
+                {t('footer.termsConditions')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <Link
+                to="/refund-policy"
+                className="hover:text-[#D9B65D] transition-colors whitespace-nowrap"
+              >
+                {tr('Refund Policy')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <Link
+                to="/shipping-policy"
+                className="hover:text-[#D9B65D] transition-colors whitespace-nowrap"
+              >
+                {tr('Shipping Policy')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <Link
+                to="/cookie-policy"
+                className="hover:text-[#D9B65D] transition-colors whitespace-nowrap"
+              >
+                {tr('Cookie Policy')}
+              </Link>
+              <span className="text-white/30">|</span>
+              <button
+                type="button"
+                id="footer-cookie-preferences-btn"
+                onClick={openPreferences}
+                className="underline underline-offset-2 hover:text-[#D9B65D] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {tr('Cookie Preferences')}
+              </button>
+            </div>
+            <div className="text-center lg:text-left text-[#EAF3DF]/70">
+              © {new Date().getFullYear()} {BUSINESS_LEGAL_NAME}. All rights reserved.
+            </div>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#EAF3DF]/90">
+          <div className="inline-flex items-center justify-center lg:justify-end gap-1.5 text-xs font-medium text-[#EAF3DF]/90 shrink-0">
             <span>{t('brand.tagline')}</span>
             <Leaf className="w-3.5 h-3.5 text-[#8CCB66]" />
           </div>

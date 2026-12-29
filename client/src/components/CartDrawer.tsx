@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   X,
@@ -45,7 +46,21 @@ export const CartDrawer: React.FC = () => {
     cartError,
   ]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, closeCart]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const whatsappOrderUrl = getCartWhatsAppUrl(items, subtotal, settings.whatsapp_number);
 
@@ -58,16 +73,16 @@ export const CartDrawer: React.FC = () => {
     navigate('/checkout');
   };
 
-  return (
+  return createPortal(
     <div
       id="cart-drawer-backdrop"
-      className="fixed inset-0 z-50 bg-[#0B301D]/55 backdrop-blur-xs flex justify-end"
+      className="fixed inset-0 z-[90] h-dvh bg-[#0B301D]/55 backdrop-blur-xs flex justify-end"
       onClick={closeCart}
     >
       <aside
         id="cart-drawer-panel"
         aria-label="Shopping Cart"
-        className="w-full max-w-[96vw] sm:max-w-md bg-[#FAF8EF] h-full shadow-2xl border-l border-[#123F27]/15 flex flex-col"
+        className="w-full max-w-[96vw] sm:max-w-md bg-[#FAF8EF] h-dvh shadow-2xl border-l border-[#123F27]/15 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -250,7 +265,7 @@ export const CartDrawer: React.FC = () => {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="bg-white border-t border-[#123F27]/12 p-5 space-y-3.5">
+          <div className="bg-white border-t border-[#123F27]/12 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5 shrink-0">
             <div className="space-y-1.5 text-xs">
               <div className="flex items-center justify-between text-[#687269]">
                 <span>
@@ -307,6 +322,7 @@ export const CartDrawer: React.FC = () => {
           </div>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 };

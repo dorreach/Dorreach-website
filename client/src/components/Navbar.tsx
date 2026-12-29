@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Search,
@@ -123,6 +124,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
     setOpenDropdown(null);
   }, [location.pathname, location.search]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   const isHomeActive = location.pathname === '/' || location.pathname === '/home';
   const isServicesActive = location.pathname.startsWith('/services') || location.pathname === '/what-we-do';
   const isAboutActive = location.pathname === '/about-us' || location.pathname === '/about';
@@ -138,25 +148,26 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
     }`;
 
   return (
-    <header
-      ref={navRef}
-      id="main-header"
-      className={`sticky top-0 z-40 w-full transition-all duration-300 border-b ${
-        isScrolled
-          ? 'bg-[#FAF8EF]/95 backdrop-blur-md border-[#123F27]/12 shadow-sm'
-          : 'bg-[#FAF8EF] border-[#123F27]/10'
-      }`}
-    >
-      {/* MOBILE / TABLET APP-LIKE HEADER (< lg) */}
-      <div className="lg:hidden">
-        {/* Announcement Strip */}
-        <div className="bg-[#123F27] text-[#FAF8EF] px-3 py-1.5 flex items-center justify-center gap-1.5 text-[11px] font-medium">
-          <Leaf className="w-3 h-3 text-[#D9B65D] shrink-0" />
-          <span className="truncate">{tr('Direct from Farms • Pure Natural Foods & Wholesale Supply')}</span>
-        </div>
+    <>
+      {/* Mobile Announcement Strip scrolls away above the sticky header to maximize viewport space */}
+      <div className="lg:hidden bg-[#123F27] text-[#FAF8EF] px-3 py-1.5 flex items-center justify-center gap-1.5 text-[11px] font-medium">
+        <Leaf className="w-3 h-3 text-[#D9B65D] shrink-0" />
+        <span className="truncate">{tr('Direct from Farms • Pure Natural Foods & Wholesale Supply')}</span>
+      </div>
 
-        {/* Row 1: Hamburger + Compact Logo + Language + Cart */}
-        <div className="h-[58px] px-3 flex items-center justify-between gap-2">
+      <header
+        ref={navRef}
+        id="main-header"
+        className={`sticky top-0 z-40 w-full transition-all duration-300 border-b ${
+          isScrolled
+            ? 'bg-[#FAF8EF]/95 backdrop-blur-md border-[#123F27]/12 shadow-sm'
+            : 'bg-[#FAF8EF] border-[#123F27]/10'
+        }`}
+      >
+        {/* MOBILE / TABLET APP-LIKE HEADER (< lg) */}
+        <div className="lg:hidden">
+          {/* Row 1: Hamburger + Compact Logo + Language + Cart */}
+          <div className="h-[52px] px-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -198,28 +209,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
         </div>
 
         {/* Row 2: Full-width Pill Search Bar with Forest-Green Button */}
-        <div className="px-3 pb-2.5">
+        <div className="px-3 pb-2">
           <button
             type="button"
             id="mobile-navbar-search-btn"
             onClick={onOpenSearch}
-            className="w-full h-10 rounded-full bg-white border border-[#123F27]/15 shadow-2xs flex items-stretch overflow-hidden text-left cursor-pointer"
+            className="w-full h-9 rounded-full bg-white border border-[#123F27]/15 shadow-2xs flex items-stretch overflow-hidden text-left cursor-pointer"
             aria-label={t('navbar.searchSite')}
           >
-            <span className="flex-1 min-w-0 px-4 flex items-center text-[13px] text-[#687269] truncate">
+            <span className="flex-1 min-w-0 px-3.5 flex items-center text-[12.5px] text-[#687269] truncate">
               {t('products.searchPlaceholder')}
             </span>
-            <span className="w-12 bg-[#123F27] text-white flex items-center justify-center shrink-0">
+            <span className="w-11 bg-[#123F27] text-white flex items-center justify-center shrink-0">
               <Search className="w-4 h-4" />
             </span>
           </button>
         </div>
 
         {/* Row 3: Horizontally Scrollable Category Chips */}
-        <div className="px-3 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <Link
             to="/products"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#123F27] text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#123F27] text-white text-[11.5px] font-semibold whitespace-nowrap shrink-0 shadow-2xs"
           >
             <Menu className="w-3.5 h-3.5 shrink-0" />
             <span>{tr('All Products')}</span>
@@ -231,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
               <Link
                 key={cat.id}
                 to={`/products/${cat.slug}`}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors ${
+                className={`px-3 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap shrink-0 border transition-colors ${
                   active
                     ? 'bg-[#EAF3DF] text-[#123F27] border-[#4D8B38]'
                     : 'bg-white text-[#202820] border-[#123F27]/12 hover:bg-[#EAF3DF]/60'
@@ -244,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
 
           <Link
             to="/services/live-catalog"
-            className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors ${
+            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap shrink-0 border transition-colors ${
               location.pathname === '/services/live-catalog'
                 ? 'bg-[#EAF3DF] text-[#123F27] border-[#4D8B38]'
                 : 'bg-white text-[#123F27] border-[#4D8B38]/30 hover:bg-[#EAF3DF]/60'
@@ -533,220 +544,225 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
         </div>
       </div>
 
-      {/* Mobile Full-Height App Slide-Out Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-[#0B301D]/55 backdrop-blur-xs flex"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <aside
-            className="w-[86vw] max-w-[320px] bg-[#FAF8EF] h-full shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+      </header>
+
+      {/* Mobile Full-Height App Slide-Out Navigation Drawer (portaled to body so backdrop-filter on sticky header never clips it) */}
+      {mobileMenuOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="lg:hidden fixed inset-0 z-[90] h-dvh bg-[#0B301D]/55 backdrop-blur-xs flex"
+            onClick={() => setMobileMenuOpen(false)}
           >
-            <div className="px-4 py-4 bg-white border-b border-[#123F27]/10 flex items-center justify-between gap-2 shrink-0">
-              <Link to="/" onClick={() => setMobileMenuOpen(false)}>
-                <DorReachLogo variant="light" size="sm" showTagline />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close navigation menu"
-                className="w-8 h-8 rounded-full bg-[#EAF3DF] text-[#123F27] flex items-center justify-center shrink-0 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-3.5">
-              <LanguageSelector variant="mobile" />
-
-              <div className="space-y-1">
-                <Link
-                  to="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
-                    isHomeActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
-                  }`}
-                >
-                  {t('navbar.home')}
+            <aside
+              className="w-[86vw] max-w-[320px] bg-[#FAF8EF] h-dvh shadow-2xl flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 py-4 bg-white border-b border-[#123F27]/10 flex items-center justify-between gap-2 shrink-0">
+                <Link to="/" onClick={() => setMobileMenuOpen(false)}>
+                  <DorReachLogo variant="light" size="sm" showTagline />
                 </Link>
-
-                <div className="rounded-xl border border-[#123F27]/12 bg-white overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMobileAccordion((cur) => (cur === 'services' ? null : 'services'))
-                    }
-                    className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#123F27]"
-                  >
-                    <span>{t('navbar.ourServices')}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
-                        mobileAccordion === 'services' ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                  {mobileAccordion === 'services' && (
-                    <div className="px-3 pb-3 space-y-1 border-t border-[#123F27]/8 pt-2">
-                      {serviceDropdownItems.map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="block px-3 py-2 rounded-lg text-sm text-[#202820] hover:bg-[#EAF3DF]"
-                        >
-                          <div className="font-medium text-[#123F27]">{item.label}</div>
-                          <div className="text-xs text-[#687269]">{item.description}</div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <Link
-                  to="/about-us"
+                <button
+                  type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
-                    isAboutActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
-                  }`}
+                  aria-label="Close navigation menu"
+                  className="w-8 h-8 rounded-full bg-[#EAF3DF] text-[#123F27] flex items-center justify-center shrink-0 cursor-pointer"
                 >
-                  {t('navbar.aboutUs')}
-                </Link>
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-                <div className="rounded-xl border border-[#123F27]/12 bg-white overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMobileAccordion((cur) => (cur === 'products' ? null : 'products'))
-                    }
-                    className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#123F27]"
+              <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-3.5">
+                <LanguageSelector variant="mobile" />
+
+                <div className="space-y-1">
+                  <Link
+                    to="/"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
+                      isHomeActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
+                    }`}
                   >
-                    <span>{t('navbar.products')}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
-                        mobileAccordion === 'products' ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                  {mobileAccordion === 'products' && (
-                    <div className="px-3 pb-3 pt-2 border-t border-[#123F27]/8 grid grid-cols-2 gap-1.5">
-                      {productDropdownItems.map((item) => (
+                    {t('navbar.home')}
+                  </Link>
+
+                  <div className="rounded-xl border border-[#123F27]/12 bg-white overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobileAccordion((cur) => (cur === 'services' ? null : 'services'))
+                      }
+                      className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#123F27]"
+                    >
+                      <span>{t('navbar.ourServices')}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          mobileAccordion === 'services' ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {mobileAccordion === 'services' && (
+                      <div className="px-3 pb-3 space-y-1 border-t border-[#123F27]/8 pt-2">
+                        {serviceDropdownItems.map((item) => (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-2 rounded-lg text-sm text-[#202820] hover:bg-[#EAF3DF]"
+                          >
+                            <div className="font-medium text-[#123F27]">{item.label}</div>
+                            <div className="text-xs text-[#687269]">{item.description}</div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <Link
+                    to="/about-us"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
+                      isAboutActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
+                    }`}
+                  >
+                    {t('navbar.aboutUs')}
+                  </Link>
+
+                  <div className="rounded-xl border border-[#123F27]/12 bg-white overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobileAccordion((cur) => (cur === 'products' ? null : 'products'))
+                      }
+                      className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#123F27]"
+                    >
+                      <span>{t('navbar.products')}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          mobileAccordion === 'products' ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {mobileAccordion === 'products' && (
+                      <div className="px-3 pb-3 pt-2 border-t border-[#123F27]/8 grid grid-cols-2 gap-1.5">
+                        {productDropdownItems.map((item) => (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="px-3 py-2 rounded-lg text-xs font-medium text-[#202820] bg-[#FAF8EF] hover:bg-[#EAF3DF]"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
                         <Link
-                          key={item.to}
-                          to={item.to}
+                          to="/products"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-lg text-xs font-medium text-[#202820] bg-[#FAF8EF] hover:bg-[#EAF3DF]"
+                          className="col-span-2 px-3 py-2.5 rounded-lg text-xs font-bold text-center text-white bg-[#123F27]"
                         >
-                          {item.label}
+                          {t('navbar.viewAllProducts')}
                         </Link>
-                      ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <Link
+                    to="/quality-promise"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#202820] hover:bg-[#EAF3DF]"
+                  >
+                    {t('navbar.qualityPromise')}
+                  </Link>
+
+                  <Link
+                    to="/blog"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
+                      isBlogActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
+                    }`}
+                  >
+                    {t('navbar.blog')}
+                  </Link>
+
+                  <Link
+                    to="/contact"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
+                      isContactActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
+                    }`}
+                  >
+                    {t('navbar.contact')}
+                  </Link>
+
+                  {isAuthenticated ? (
+                    <>
                       <Link
-                        to="/products"
+                        to="/account"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="col-span-2 px-3 py-2.5 rounded-lg text-xs font-bold text-center text-white bg-[#123F27]"
+                        className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#123F27] bg-[#EAF3DF]/70"
                       >
-                        {t('navbar.viewAllProducts')}
+                        {t('navbar.myAccount')} ({user?.name.split(' ')[0]})
                       </Link>
-                    </div>
-                  )}
-                </div>
-
-                <Link
-                  to="/quality-promise"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#202820] hover:bg-[#EAF3DF]"
-                >
-                  {t('navbar.qualityPromise')}
-                </Link>
-
-                <Link
-                  to="/blog"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
-                    isBlogActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
-                  }`}
-                >
-                  {t('navbar.blog')}
-                </Link>
-
-                <Link
-                  to="/contact"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-3 rounded-xl text-sm font-semibold ${
-                    isContactActive ? 'bg-[#123F27] text-white' : 'text-[#202820] hover:bg-[#EAF3DF]'
-                  }`}
-                >
-                  {t('navbar.contact')}
-                </Link>
-
-                {isAuthenticated ? (
-                  <>
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#123F27] bg-[#D9B65D]/25"
+                        >
+                          {t('navbar.adminPanel')}
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          void logout();
+                        }}
+                        className="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                      >
+                        {t('navbar.signOut')}
+                      </button>
+                    </>
+                  ) : (
                     <Link
-                      to="/account"
+                      to="/login"
                       onClick={() => setMobileMenuOpen(false)}
                       className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#123F27] bg-[#EAF3DF]/70"
                     >
-                      {t('navbar.myAccount')} ({user?.name.split(' ')[0]})
+                      {t('navbar.signInRegister')}
                     </Link>
-                    {isAdmin && (
-                      <Link
-                        to="/admin"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#123F27] bg-[#D9B65D]/25"
-                      >
-                        {t('navbar.adminPanel')}
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        void logout();
-                      }}
-                      className="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
-                    >
-                      {t('navbar.signOut')}
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-4 py-3 rounded-xl text-sm font-semibold text-[#123F27] bg-[#EAF3DF]/70"
-                  >
-                    {t('navbar.signInRegister')}
-                  </Link>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
 
-            <div className="p-3 bg-white border-t border-[#123F27]/10 grid grid-cols-2 gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenSearch();
-                }}
-                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#FAF8EF] border border-[#123F27]/15 text-xs font-semibold text-[#123F27]"
-              >
-                <Search className="w-4 h-4" />
-                <span>{t('navbar.searchSite')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openCart();
-                }}
-                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#4D8B38] text-xs font-semibold text-white"
-              >
-                <ShoppingCart className="w-4 h-4" />
-                <span>{t('navbar.cart')} ({totalItems})</span>
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
-    </header>
+              <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white border-t border-[#123F27]/10 grid grid-cols-2 gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenSearch();
+                  }}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#FAF8EF] border border-[#123F27]/15 text-xs font-semibold text-[#123F27]"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>{t('navbar.searchSite')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openCart();
+                  }}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#4D8B38] text-xs font-semibold text-white"
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>{t('navbar.cart')} ({totalItems})</span>
+                </button>
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
+    </>
   );
 };

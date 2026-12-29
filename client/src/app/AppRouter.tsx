@@ -18,6 +18,9 @@ import { BlogPage } from '../pages/BlogPage';
 import { ContactPage } from '../pages/ContactPage';
 import { PrivacyPolicyPage } from '../pages/PrivacyPolicyPage';
 import { TermsOfServicePage } from '../pages/TermsOfServicePage';
+import { RefundPolicyPage } from '../pages/RefundPolicyPage';
+import { ShippingPolicyPage } from '../pages/ShippingPolicyPage';
+import { CookiePolicyPage } from '../pages/CookiePolicyPage';
 
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
@@ -128,8 +131,8 @@ export const AppRouter: React.FC = () => {
         <Route path="/products/:slug" element={<ProductRouteResolver />} />
 
         {/* About Us & Quality Promise */}
-        <Route path="/about-us" element={<AboutPage />} />
-        <Route path="/about" element={<Navigate to="/about-us" replace />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/about-us" element={<Navigate to="/about" replace />} />
         <Route path="/quality-promise" element={<QualityPage />} />
         <Route path="/quality" element={<Navigate to="/quality-promise" replace />} />
 
@@ -140,7 +143,11 @@ export const AppRouter: React.FC = () => {
 
         {/* Legal */}
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
+        <Route path="/refund-policy" element={<RefundPolicyPage />} />
+        <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
+        <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

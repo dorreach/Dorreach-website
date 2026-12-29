@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3,
@@ -42,6 +42,19 @@ const STATUS_TABS = [
   'CANCELLED',
 ];
 
+const STATUS_TAB_LABELS: Record<string, string> = {
+  PAYMENT_PENDING: 'Payment Pending',
+  PLACED: 'Placed',
+  CONFIRMED: 'Confirmed',
+  PACKED: 'Packed',
+  SHIPMENT_CREATED: 'Shipment Created',
+  IN_TRANSIT: 'In Transit',
+  OUT_FOR_DELIVERY: 'Out for Delivery',
+  DELIVERED: 'Delivered',
+  RTO_INITIATED: 'RTO Initiated',
+  CANCELLED: 'Cancelled',
+};
+
 const SHIPPING_FILTERS = [
   'ALL',
   'SHIPMENT_CREATED',
@@ -77,17 +90,29 @@ export const AdminOrdersPage: React.FC = () => {
   const [paymentFilter, setPaymentFilter] = useState('ALL');
   const [methodFilter, setMethodFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestSeqRef = useRef(0);
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === debouncedSearch) return;
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(trimmed);
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [search, debouncedSearch]);
 
   const loadOrders = useCallback(async () => {
+    const reqId = ++requestSeqRef.current;
     setIsLoading(true);
     setError(null);
     try {
       const res = await adminOrdersApi.list({
-        search: search.trim() || undefined,
+        search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         shipping_status: shippingFilter === 'ALL' ? undefined : shippingFilter,
         payment_status: paymentFilter === 'ALL' ? undefined : paymentFilter,
@@ -95,20 +120,21 @@ export const AdminOrdersPage: React.FC = () => {
         page,
         limit: 15,
       });
+      if (reqId !== requestSeqRef.current) return;
       setOrders(res.items);
       setMeta(res.meta);
     } catch (err) {
+      if (reqId !== requestSeqRef.current) return;
       setError(err instanceof ApiClientError ? err.message : 'Failed to load orders.');
     } finally {
-      setIsLoading(false);
+      if (reqId === requestSeqRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [search, statusFilter, shippingFilter, paymentFilter, methodFilter, page]);
+  }, [debouncedSearch, statusFilter, shippingFilter, paymentFilter, methodFilter, page]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadOrders();
-    }, 200);
-    return () => window.clearTimeout(timer);
+    void loadOrders();
   }, [loadOrders]);
 
   const handleExportCsv = async () => {
@@ -184,7 +210,7 @@ export const AdminOrdersPage: React.FC = () => {
             >
               {tab === 'ALL'
                 ? t('common.all')
-                : tab.replace(/_/g, ' ')}
+                : STATUS_TAB_LABELS[tab] || tab.replace(/_/g, ' ')}
             </button>
           ))}
         </div>

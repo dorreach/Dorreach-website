@@ -207,12 +207,12 @@ export const HomeLowerSections: React.FC = () => {
               </p>
             </div>
 
-            <div className="lg:col-span-4 relative min-h-[240px]">
+            <div className="lg:col-span-4 relative aspect-[16/10] lg:aspect-auto lg:min-h-[240px] bg-[#123F27]/10 overflow-hidden">
               <img
                 src={impactSeedlingImg}
                 alt="Farmer hands cradling a young green crop seedling in rich dark soil"
                 className="w-full h-full object-cover"
-                loading="lazy"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#EAF3DF]/60 via-transparent to-transparent hidden lg:block pointer-events-none" />
             </div>

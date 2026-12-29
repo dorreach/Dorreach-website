@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   SlidersHorizontal,
@@ -141,6 +142,20 @@ export const LiveCatalogPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileFiltersOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileFiltersOpen]);
   const [lightboxState, setLightboxState] = useState<{
     listing: ProduceListing | null;
     index: number;
@@ -693,39 +708,42 @@ export const LiveCatalogPage: React.FC = () => {
         </div>
       </div>
 
-      {mobileFiltersOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-[#0B301D]/60 backdrop-blur-xs flex justify-start"
-          onClick={() => setMobileFiltersOpen(false)}
-        >
+      {mobileFiltersOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="w-80 max-w-[85vw] bg-white h-full p-5 overflow-y-auto shadow-2xl space-y-5"
-            onClick={(e) => e.stopPropagation()}
+            className="lg:hidden fixed inset-0 z-[90] h-dvh bg-[#0B301D]/60 backdrop-blur-xs flex justify-start"
+            onClick={() => setMobileFiltersOpen(false)}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#123F27]/10">
-              <span className="font-serif-display text-lg font-bold text-[#123F27]">
-                {t('liveCatalog.filterProduce')}
-              </span>
+            <div
+              className="w-80 max-w-[85vw] bg-white h-dvh p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto shadow-2xl space-y-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-[#123F27]/10">
+                <span className="font-serif-display text-lg font-bold text-[#123F27]">
+                  {t('liveCatalog.filterProduce')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  aria-label={t('common.close')}
+                  className="w-8 h-8 rounded-full bg-[#EAF3DF] text-[#123F27] flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {renderFilterControls()}
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                aria-label={t('common.close')}
-                className="w-8 h-8 rounded-full bg-[#EAF3DF] text-[#123F27] flex items-center justify-center"
+                className="w-full py-3 rounded-full bg-[#123F27] text-white text-xs font-bold"
               >
-                <X className="w-4 h-4" />
+                {t('liveCatalog.showListings', { count: listings.length })}
               </button>
             </div>
-            {renderFilterControls()}
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(false)}
-              className="w-full py-3 rounded-full bg-[#123F27] text-white text-xs font-bold"
-            >
-              {t('liveCatalog.showListings', { count: listings.length })}
-            </button>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       <ProduceLightbox
         listing={lightboxState.listing}

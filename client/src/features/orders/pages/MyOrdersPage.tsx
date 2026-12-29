@@ -21,6 +21,17 @@ const STATUS_TABS = [
   'CANCELLED',
 ];
 
+const STATUS_TAB_LABELS: Record<string, string> = {
+  PAYMENT_PENDING: 'Payment Pending',
+  PLACED: 'Placed',
+  CONFIRMED: 'Confirmed',
+  PACKED: 'Packed',
+  SHIPPED: 'Shipped',
+  IN_TRANSIT: 'In Transit',
+  DELIVERED: 'Delivered',
+  CANCELLED: 'Cancelled',
+};
+
 export const MyOrdersPage: React.FC = () => {
   const { t } = useTranslation();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -83,7 +94,7 @@ export const MyOrdersPage: React.FC = () => {
                 : 'bg-white border border-[#123F27]/12 text-[#202820] hover:bg-[#EAF3DF]'
             }`}
           >
-            {tab === 'ALL' ? t('common.all') : t(`orderStatus.${tab}`, undefined, tab.replace(/_/g, ' '))}
+            {tab === 'ALL' ? t('common.all') : t(`orderStatus.${tab}`, undefined, STATUS_TAB_LABELS[tab] || tab.replace(/_/g, ' '))}
           </button>
         ))}
       </div>
@@ -124,7 +135,12 @@ export const MyOrdersPage: React.FC = () => {
                   <div className="text-xs text-[#687269]">
                     {new Date(order.created_at).toLocaleString('en-IN')} • {order.items.length} item(s) •{' '}
                     {order.payment_method}
-                    {order.invoice_number ? ` • ${order.invoice_number}` : ''}
+                    {order.invoice_number ? (
+                      <>
+                        {' '}
+                        • <span className="whitespace-nowrap">{order.invoice_number}</span>
+                      </>
+                    ) : null}
                   </div>
                   <div className="text-xs text-[#202820] truncate">
                     {order.items.map((i) => `${tr(i.product_name)} × ${i.quantity}`).join(', ')}

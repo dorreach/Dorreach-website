@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, ShieldCheck, MapPin } from 'lucide-react';
 import { ProduceListing } from '../../types/frontend';
 import { useTranslatedList, useTranslation } from '../../i18n';
@@ -28,6 +29,8 @@ export const ProduceLightbox: React.FC<ProduceLightboxProps> = ({
   ]);
   useEffect(() => {
     if (!listing) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft') {
@@ -38,22 +41,25 @@ export const ProduceLightbox: React.FC<ProduceLightboxProps> = ({
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [listing, photoIndex, onChangeIndex, onClose]);
 
-  if (!listing) return null;
+  if (!listing || typeof document === 'undefined') return null;
 
   const currentPhoto = listing.photos[photoIndex] || listing.photos[0];
 
-  return (
+  return createPortal(
     <div
       id="produce-lightbox-backdrop"
-      className="fixed inset-0 z-50 bg-[#0B301D]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[90] h-dvh bg-[#0B301D]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <div
         id="produce-lightbox-modal"
-        className="w-full max-w-4xl bg-[#FAF8EF] rounded-3xl overflow-hidden shadow-2xl border border-white/15"
+        className="w-full max-w-4xl max-h-[92dvh] overflow-y-auto bg-[#FAF8EF] rounded-3xl shadow-2xl border border-white/15"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
@@ -158,6 +164,7 @@ export const ProduceLightbox: React.FC<ProduceLightboxProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

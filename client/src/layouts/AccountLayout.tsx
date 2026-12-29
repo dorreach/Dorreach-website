@@ -37,7 +37,7 @@ export const AccountLayout: React.FC = () => {
             </div>
           </div>
 
-          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0" aria-label="Account Navigation">
+          <nav className="flex flex-wrap lg:flex-col gap-1.5" aria-label="Account Navigation">
             {accountTabs.map((tab) => {
               const Icon = tab.icon;
               return (

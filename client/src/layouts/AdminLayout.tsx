@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -66,6 +67,20 @@ export const AdminLayout: React.FC = () => {
     window.addEventListener('dorreach:leads-updated', handler);
     return () => window.removeEventListener('dorreach:leads-updated', handler);
   }, [refreshCounts]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sidebarOpen]);
 
   const adminNavItems = [
     { label: t('admin.nav.dashboard'), to: '/admin', icon: LayoutDashboard, end: true },
@@ -208,7 +223,7 @@ export const AdminLayout: React.FC = () => {
         </NavLink>
       </nav>
 
-      <div className="p-3 border-t border-white/10 space-y-2">
+      <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/10 space-y-2 shrink-0">
         <Link
           to="/"
           className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#EAF3DF]/85 hover:bg-white/10 hover:text-white transition-colors"
@@ -242,27 +257,30 @@ export const AdminLayout: React.FC = () => {
       </aside>
 
       {/* Mobile Drawer */}
-      {sidebarOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-[#0B301D]/60 backdrop-blur-xs flex"
-          onClick={() => setSidebarOpen(false)}
-        >
-          <aside
-            className="w-72 max-w-[86vw] bg-[#123F27] text-white h-full shadow-2xl relative"
-            onClick={(e) => e.stopPropagation()}
+      {sidebarOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="lg:hidden fixed inset-0 z-[90] h-dvh bg-[#0B301D]/60 backdrop-blur-xs flex"
+            onClick={() => setSidebarOpen(false)}
           >
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              aria-label="Close admin menu"
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center cursor-pointer"
+            <aside
+              className="w-72 max-w-[86vw] bg-[#123F27] text-white h-dvh shadow-2xl relative"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-4 h-4" />
-            </button>
-            {navContent}
-          </aside>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close admin menu"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              {navContent}
+            </aside>
+          </div>,
+          document.body
+        )}
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
